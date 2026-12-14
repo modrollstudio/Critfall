@@ -1,4 +1,4 @@
-# Client feedback (M6)
+# Client feedback
 
 Critfall's combat resolves entirely on the server. The client feedback module renders that result —
 roll readout, narrative flavor lines, sounds, particles — and is **fully optional**: the server works

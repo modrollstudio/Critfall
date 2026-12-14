@@ -7,7 +7,7 @@ via `localRuntime` and drives damage through each mod's own damage-source factor
 `./gradlew :neoforge:runGameTestServer` re-runs the whole suite. Findings can still drift on
 mod updates; bump the pinned versions in `gradle.properties` and re-run to re-verify.
 
-## How spell classification works (M5)
+## How spell classification works
 
 `DamageClassifier` decides per damage event, in order:
 

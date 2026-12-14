@@ -132,7 +132,7 @@ untouched:
 
 ## spells
 
-- `saves.enabled` — the saving-throw resolution (M5): a spell profile with
+- `saves.enabled` — the saving-throw resolution: a spell profile with
   `"resolution": "save"` has the TARGET roll d20 + `save_bonus` vs a DC instead of the caster
   rolling to hit — the right feel for AoE. With saves disabled, save-profiles resolve as attack
   rolls instead (attack rolls being the spell default, this is the closest still-rolled behavior;
@@ -179,7 +179,7 @@ is client-side). If present in an old `rules.json` they are ignored with a one-l
   around vanilla time-to-kill may want > 1).
 - `disable_vanilla_armor_reduction` (default `false` since 0.2.18) — `true` skips vanilla armor
   reduction for rolled damage, so armor only raises AC (enchantments, Resistance and absorption still
-  apply). Off, armor raises AC a little and reduces hits like vanilla — see docs/design-decisions.md.
+  apply). Off, armor raises AC a little and reduces hits like vanilla.
 - `armor_ac_divisor` (1–100, default `4`) and `toughness_ac_divisor` (1–100, default `4`, since 0.2.18) —
   a derived Armor Class is `10 + floor(armor / armor_ac_divisor) + floor(toughness /
   toughness_ac_divisor)`: full leather 11, iron 13, diamond 17, netherite 18. Profiles with an

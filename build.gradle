@@ -74,7 +74,7 @@ subprojects {
         publishing.publications.mavenJava.artifact(
                 plugins.hasPlugin('fabric-loom') ? tasks.remapJar : tasks.jar)
 
-        // Initiative M0 caught a shipped Fabric gametest entrypoint with no body in the jar,
+        // Initiative once caught a shipped Fabric gametest entrypoint with no body in the jar,
         // breaking every consumer's gametest run — this guard fails the build if it happens again,
         // and keeps the dev-only screenshot driver (uishots) out the same way.
         def releaseJar = plugins.hasPlugin('fabric-loom') ? tasks.remapJar : tasks.jar
