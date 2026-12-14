@@ -7,7 +7,7 @@ import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.EntityType;
 import studio.modroll.critfall.Critfall;
 
-/** Tags pack devs use to steer Critfall (see docs/design-decisions.md). */
+/** Tags pack devs use to steer Critfall. */
 public final class CritfallTags {
 
     /** Damage types that always pass through vanilla untouched (DoT, environment, AoE…). */

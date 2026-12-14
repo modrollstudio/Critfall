@@ -8,7 +8,7 @@ Critfall loads five kinds of JSON from datapacks, reloadable with `/reload`:
 | Item profiles | `data/<ns>/critfall/item_profile/*.json` | Damage dice, crit range, outcome tables per weapon/item |
 | Spell profiles | `data/<ns>/critfall/spell_profile/*.json` | Attack-roll vs saving-throw resolution per DAMAGE TYPE (spells) |
 | Outcome tables | `data/<ns>/critfall/outcome_table/*.json` | Trigger → weighted effect lists (fumbles AND crit effects) |
-| Flavor pools | `data/<ns>/critfall/flavor_pool/*.json` | Narrative flavor-line message pools per weapon category, shared base lines, and lines for one dimension (M6 client feedback) |
+| Flavor pools | `data/<ns>/critfall/flavor_pool/*.json` | Narrative flavor-line message pools per weapon category, shared base lines, and lines for one dimension (client feedback) |
 
 Every file carries `"format_version": 1`. Unknown keys log a warning and are ignored (forward
 compatibility); a file that fails structural validation (missing `matches`, bad dice, bad ids) is
@@ -145,7 +145,7 @@ precedence as damage dice.
 Dice precedence for a melee attack: held item profile → attacker entity profile `damage.melee` →
 `fallbacks.unknown_weapon` from rules.json (derive from the vanilla amount, or pass through).
 
-**Projectiles (M5)** roll on impact. The "weapon" is the item the projectile was launched with:
+**Projectiles** roll on impact. The "weapon" is the item the projectile was launched with:
 the bow/crossbow recorded on an arrow, the trident itself for a thrown trident, or the thrown
 item (snowball-likes). Dice precedence: launcher item profile → attacker entity profile
 `damage.ranged` → `fallbacks.unknown_weapon`. **Ammunition adds dice on top**: if the arrow item
@@ -246,7 +246,7 @@ never triggers another attack roll.
 
 ## Flavor pool
 
-Narrative flavor lines shown by the M6 client feedback module, keyed by **weapon category** and
+Narrative flavor lines shown by the client feedback module, keyed by **weapon category** and
 **outcome**. Matched against the attack's weapon item with the same `matches` / `priority` /
 `delivery` resolution as the other profiles (see *Matching & priority*). An empty-handed attack
 depends on who made it:

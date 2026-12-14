@@ -21,7 +21,7 @@ No. Since 0.2.18 armor does two smaller jobs: it raises Armor Class by a quarter
 (full iron is AC 13), and it reduces the hits that land like vanilla armor does. Before, armor only raised
 AC (by half its points) and never reduced a hit, so a strong mob that hit at all hit as hard as against a
 bare player. `balance.disable_vanilla_armor_reduction: true` brings back AC-only armor; pair it with
-`armor_ac_divisor: 2`. See [design-decisions.md](design-decisions.md).
+`armor_ac_divisor: 2`.
 
 ### Fumbles fire too often in fast combat.
 

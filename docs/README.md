@@ -5,6 +5,7 @@ crits, and fumbles, for NeoForge and Fabric 1.21.1.
 
 ## Start here
 
+- [Player guide](player-guide.md) — how to play, for new players.
 - [Quickstart](quickstart.md) — the 5-minute "adopt me" path for modpack developers.
 - [FAQ](faq.md) — why fire tick doesn't roll, spongey mobs, armor double-dipping, and more.
 - [Commands & calibration](commands.md) — `generate`, `report`, `inspect`, `check`, and dry-run mode.
@@ -22,8 +23,6 @@ crits, and fumbles, for NeoForge and Fabric 1.21.1.
 - [Dice expressions](dice-expressions.md) — the `NdM+K`, keep-highest/lowest, advantage syntax.
 - [Public API](api.md) — `RollService`, events, and suppression for other mods and KubeJS.
 - [Compatibility](compat.md) — spell-mod classification research and tuning guidance.
-- [Design decisions](design-decisions.md) — the armor/mitigation decision and its rationale.
-- [Loader parity](loader-parity.md) — how NeoForge and Fabric behavior is kept identical.
 
 ## Examples
 
