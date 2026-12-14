@@ -4,8 +4,7 @@ package studio.modroll.critfall.combat;
  * Loader-agnostic view of a single in-flight damage event, letting {@link DamageInterception} run
  * identically on both loaders. NeoForge backs this with {@code LivingIncomingDamageEvent}; Fabric
  * backs it from a {@code LivingEntity#hurt} mixin. {@code bypassArmor} zeroes only vanilla base
- * armor reduction — enchantment protection, the Resistance effect, and absorption still apply,
- * matching the armor decision (docs/design-decisions.md).
+ * armor reduction — enchantment protection, the Resistance effect, and absorption still apply.
  */
 public interface IncomingDamage {
 

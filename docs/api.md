@@ -3,7 +3,7 @@
 Everything a mod or KubeJS script needs lives in **`studio.modroll.critfall.api`** and its
 subpackages (`.event`, `.dice`, `.combat`, `.feedback`). Nothing outside `api` is required to
 consume Critfall — every type appearing in an `api` signature is itself in `api` (since 0.2.1).
-The API is **loader-agnostic** — it works identically on NeoForge and (from M8) Fabric — and is
+The API is **loader-agnostic** — it works identically on NeoForge and Fabric — and is
 covered by the semantic-versioning promise: it will not break without a major version bump.
 
 All rolls are server-authoritative and go through Critfall's injectable combat RNG, so the API adds

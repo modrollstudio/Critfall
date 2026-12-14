@@ -5,6 +5,8 @@ Tabletop-style d20 combat for Minecraft. Every hit rolls to attack against the t
 > For NeoForge and Fabric on Minecraft 1.21.1. The latest release and what changed in each version are in the [changelog](CHANGELOG.md).
 
 ## For players
+New to Critfall? Read the [player guide](docs/player-guide.md).
+
 - Attacks roll `d20 + bonus` vs the target's AC. Miss = no damage.
 - Damage is rolled from dice (e.g. `2d6+3`) instead of flat values.
 - Nat 20: critical hit. Nat 1: fumble — configurable consequences.
