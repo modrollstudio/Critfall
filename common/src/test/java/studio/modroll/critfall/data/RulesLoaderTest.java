@@ -49,6 +49,32 @@ class RulesLoaderTest {
     }
 
     @Test
+    void missesAlertTargetDefaultsOnAndCanBeTurnedOff() {
+        assertTrue(Rules.DEFAULTS.attackRolls().missesAlertTarget());
+        assertTrue(RulesLoader.parse(json("{\"format_version\":2,\"attack_rolls\":{\"enabled\":true}}"), w -> {})
+                .attackRolls()
+                .missesAlertTarget());
+        List<String> warnings = new ArrayList<>();
+        Rules rules = RulesLoader.parse(json("{\"attack_rolls\":{\"misses_alert_target\":false}}"), warnings::add);
+        assertFalse(rules.attackRolls().missesAlertTarget());
+        assertTrue(rules.attackRolls().enabled());
+        assertTrue(warnings.isEmpty(), warnings.toString());
+    }
+
+    @Test
+    void farAttacksAlertTargetDefaultsOnAndCanBeTurnedOff() {
+        assertTrue(Rules.DEFAULTS.attackRolls().farAttacksAlertTarget());
+        assertTrue(RulesLoader.parse(json("{\"format_version\":2,\"attack_rolls\":{\"enabled\":true}}"), w -> {})
+                .attackRolls()
+                .farAttacksAlertTarget());
+        List<String> warnings = new ArrayList<>();
+        Rules rules = RulesLoader.parse(json("{\"attack_rolls\":{\"far_attacks_alert_target\":false}}"), warnings::add);
+        assertFalse(rules.attackRolls().farAttacksAlertTarget());
+        assertTrue(rules.attackRolls().missesAlertTarget());
+        assertTrue(warnings.isEmpty(), warnings.toString());
+    }
+
+    @Test
     void parsesDryRunEnabled() {
         Rules rules = RulesLoader.parse(json("{\"dry_run\":{\"enabled\":true}}"), w -> {});
         assertTrue(rules.dryRun().enabled());

@@ -1,9 +1,13 @@
 package studio.modroll.critfall.api.event;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import studio.modroll.critfall.Critfall;
 import studio.modroll.critfall.api.AttackContext;
@@ -26,6 +30,7 @@ public final class CritfallEvents {
     private static final List<Consumer<FumbleEvent>> fumble = new CopyOnWriteArrayList<>();
     private static final List<Consumer<CritEvent>> crit = new CopyOnWriteArrayList<>();
     private static final List<Consumer<HazardRollEvent>> hazardRoll = new CopyOnWriteArrayList<>();
+    private static final List<Consumer<FireReachedBlockEvent>> fireReachedBlock = new CopyOnWriteArrayList<>();
 
     private CritfallEvents() {}
 
@@ -52,6 +57,19 @@ public final class CritfallEvents {
     /** Hazard saves and hazard attacks, before the d20. Since 0.2.13. */
     public static void onHazardRoll(Consumer<HazardRollEvent> listener) {
         hazardRoll.add(listener);
+    }
+
+    /** A mod's fire touched a block without setting fire there. Since 0.2.27. */
+    public static void onFireReachedBlock(Consumer<FireReachedBlockEvent> listener) {
+        fireReachedBlock.add(listener);
+    }
+
+    /**
+     * Posted by a mod when its fire touches the block at {@code pos} without setting fire there. {@code cause} is
+     * the entity the fire came from, or null. Call it on the server thread. Since 0.2.27.
+     */
+    public static void postFireReachedBlock(ServerLevel level, BlockPos pos, Entity cause) {
+        dispatch(fireReachedBlock, new FireReachedBlockEvent(level, pos, Optional.ofNullable(cause)));
     }
 
     public static void fireCombatInteraction(
@@ -106,7 +124,7 @@ public final class CritfallEvents {
             try {
                 listener.accept(event);
             } catch (Throwable t) {
-                Critfall.LOG.error("A Critfall event listener threw — ignoring it for this attack", t);
+                Critfall.LOG.error("A Critfall event listener threw — ignoring it for this event", t);
             }
         }
     }
@@ -119,5 +137,6 @@ public final class CritfallEvents {
         fumble.clear();
         crit.clear();
         hazardRoll.clear();
+        fireReachedBlock.clear();
     }
 }

@@ -30,7 +30,7 @@ Default file:
 ```json
 {
   "format_version": 2,
-  "attack_rolls": { "enabled": true, "players": true, "mobs": true, "projectiles": true, "spells": true },
+  "attack_rolls": { "enabled": true, "players": true, "mobs": true, "projectiles": true, "spells": true, "misses_alert_target": true, "far_attacks_alert_target": true },
   "damage_dice": { "enabled": true },
   "crits": {
     "enabled": true,
@@ -57,6 +57,7 @@ Default file:
   "fallbacks": { "unknown_entity": "derive", "unknown_weapon": "derive", "unknown_spell": "derive" },
   "feedback": { "roll_visibility": "everyone", "flavor": { "enabled": true, "cooldown_ticks": 20, "kill_chance_percent": 25 } },
   "balance": { "global_damage_multiplier": 1.0, "disable_vanilla_armor_reduction": false, "armor_ac_divisor": 4, "toughness_ac_divisor": 4, "player_attack_bonus": 5 },
+  "dry_run": { "enabled": false },
   "modifier_providers": { "enabled": true },
   "advantage_sources": { "jump_attack": true }
 }
@@ -69,6 +70,24 @@ Master switch plus per-source switches. `enabled: false` disables the whole mod'
 gates rolls on projectile impact (arrows, tridents, thrown items, fireballs); `spells` gates
 spell-classified damage (see docs/compat.md). Either set to `false` restores vanilla behavior
 for that category only.
+
+`misses_alert_target` (default `true`, since 0.2.27): a missed attack still tells its target who
+made it, as a hit does, so the target turns on its attacker. It applies to every mob and to
+players, for automatic and driven attacks alike (`RollService.performAttack`). The target gets the
+attacker as its last attacker, which mobs' target goals and pack alerts read, and the attack as its
+last damage source, which makes animals and villagers flee. A damage type in `#minecraft:no_anger`
+sets no last attacker, as on a hit. Piglins, hoglins, zoglins and the warden turn hostile only once
+they take damage, so a miss leaves them as they were, as a shield block does in vanilla. `false`
+leaves the target unaware of a miss, as before 0.2.27.
+
+`far_attacks_alert_target` (default `true`, since 0.2.27): a mob attacked from beyond its follow
+range still goes after its attacker. Vanilla turns such a mob on its attacker and drops it on the
+next tick for being too far, so an arrow or spell from far enough away (beyond 16 blocks for a
+skeleton, 35 for a zombie) went unanswered. The mob's follow range now grows by the distance to the
+attacker, for hits and misses alike, also when the attacker stood just inside the range, where the
+hit's knockback or a step back would otherwise put it out. It shrinks back once the mob neither
+targets nor remembers that attacker. A runaway attacker can still lose it by getting farther than the grown range.
+`false` restores the vanilla behavior.
 
 ## damage_dice
 

@@ -6,7 +6,8 @@ dice.
 ## What changes when I install Critfall?
 
 - Every attack, yours and the mobs', rolls a d20 plus an attack bonus against the target's Armor Class (AC).
-  Equal or higher hits. Lower misses and does no damage.
+  Equal or higher hits. Lower misses and does no damage, but the target still turns on whoever attacked it,
+  as after a hit, even when the attack came from far away.
 - A hit rolls its damage from dice, such as `1d8+2`, instead of dealing a fixed amount.
 - A natural 20 is a critical hit. A natural 1 always misses and can be a fumble.
 - Falling, fire, drowning, starving, wither and similar damage don't roll. They work as in vanilla.

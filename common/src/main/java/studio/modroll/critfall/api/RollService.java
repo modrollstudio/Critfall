@@ -40,6 +40,7 @@ import studio.modroll.critfall.combat.Derivation;
 import studio.modroll.critfall.combat.EnchantmentDamage;
 import studio.modroll.critfall.combat.Hazards;
 import studio.modroll.critfall.combat.HurtFeedback;
+import studio.modroll.critfall.combat.Misses;
 import studio.modroll.critfall.combat.Modifiers;
 import studio.modroll.critfall.combat.Rules;
 import studio.modroll.critfall.data.EntityProfile;
@@ -405,7 +406,8 @@ public final class RollService {
      * disable_vanilla_armor_reduction}) and the {@code hurt} never re-rolls. Callers orchestrating
      * an entity's combat should still {@link #suppress} the participants so OTHER real-time damage
      * stands down. The readout names the attack by {@link AttackContext#withLabel its label}, when it has one.
-     * Returns the resolved {@link AttackResult}.
+     * Since 0.2.27 a miss still turns the target on the attacker, as a hit does, under
+     * {@code attack_rolls.misses_alert_target}. Returns the resolved {@link AttackResult}.
      */
     public static AttackResult performAttack(LivingEntity attacker, LivingEntity target, AttackContext ctx) {
         return rollAttack(attacker, target, ctx).land();
@@ -437,6 +439,9 @@ public final class RollService {
                 consequences.add(ConsequenceLine.of(ConsequenceLine.RESISTED));
             }
             taken = hurt.taken();
+        }
+        if (!result.isHit()) {
+            Misses.alertTarget(rules, attacker, target, ctx.source());
         }
         boolean isKill = result.isHit() && !target.isAlive();
         RollFeedbackPayload payload = FeedbackBuilder.buildAttack(

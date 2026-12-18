@@ -19,6 +19,7 @@
       "studio.modroll.critfall.fabric.gametest.HealGameTests",
       "studio.modroll.critfall.fabric.gametest.RolledGameTests",
       "studio.modroll.critfall.fabric.gametest.JumpAttackGameTests",
+      "studio.modroll.critfall.fabric.gametest.MissGameTests",
       "studio.modroll.critfall.fabric.gametest.ModifierProviderGameTests",
       "studio.modroll.critfall.fabric.gametest.OutcomeGameTests",
       "studio.modroll.critfall.fabric.gametest.ProjectileGameTests",
