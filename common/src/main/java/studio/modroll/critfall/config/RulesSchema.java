@@ -207,6 +207,8 @@ public final class RulesSchema {
             toggle("attack_rolls.mobs", true),
             toggle("attack_rolls.projectiles", true),
             toggle("attack_rolls.spells", true),
+            toggle("attack_rolls.misses_alert_target", true),
+            toggle("attack_rolls.far_attacks_alert_target", true),
             toggle("damage_dice.enabled", true),
             toggle("crits.enabled", true),
             choice("crits.rule", "max_dice", "max_dice", "double_dice", "double_total"),

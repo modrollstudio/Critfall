@@ -70,6 +70,11 @@ public class ApiGameTests {
     }
 
     @GameTest(template = TEMPLATE)
+    public void fireReachedBlockReachesEveryListener(GameTestHelper helper) {
+        ApiScenarios.fireReachedBlockReachesEveryListener(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
     public void combatInteractionFiresBeforeListenerCancel(GameTestHelper helper) {
         ApiScenarios.combatInteractionFiresBeforeListenerCancel(helper);
     }

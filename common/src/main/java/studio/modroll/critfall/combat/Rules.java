@@ -93,8 +93,26 @@ public record Rules(
         this(attackRolls, damageDice, crits, fumbles, spells, fallbacks, feedback, balance, DryRun.DEFAULTS);
     }
 
-    public record AttackRolls(boolean enabled, boolean players, boolean mobs, boolean projectiles, boolean spells) {
+    /**
+     * @param missesAlertTarget a rolled miss still tells its target who attacked it, as a hit's hurt does, so the
+     *     target turns on its attacker ({@link Misses}). Off leaves the target unaware, as before 0.2.27.
+     * @param farAttacksAlertTarget a mob attacked from beyond its follow range still goes after its attacker
+     *     ({@link FarAttacks}). Off, it turns and at once gives up, as before 0.2.27.
+     */
+    public record AttackRolls(
+            boolean enabled,
+            boolean players,
+            boolean mobs,
+            boolean projectiles,
+            boolean spells,
+            boolean missesAlertTarget,
+            boolean farAttacksAlertTarget) {
         public static final AttackRolls DEFAULTS = new AttackRolls(true, true, true, true, true);
+
+        /** For call sites that predate {@code misses_alert_target} and {@code far_attacks_alert_target}, both on. */
+        public AttackRolls(boolean enabled, boolean players, boolean mobs, boolean projectiles, boolean spells) {
+            this(enabled, players, mobs, projectiles, spells, true, true);
+        }
     }
 
     /** How a critical hit computes damage. */

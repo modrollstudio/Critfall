@@ -605,11 +605,11 @@ public final class DamageInterception {
         switch (result.outcome()) {
             case MISS -> {
                 dmg.cancel();
-                flyPast(rules, source, target);
+                missed(rules, source, attacker, target);
             }
             case FUMBLE -> {
                 dmg.cancel();
-                flyPast(rules, source, target);
+                missed(rules, source, attacker, target);
                 FumbleCooldowns.record(
                         attacker.getUUID(), gameTime, rules.fumbles().cooldownTicks());
             }
@@ -666,12 +666,17 @@ public final class DamageInterception {
 
     /**
      * A missed arrow flies on past its target ({@link MissedShotHolder}) rather than bouncing back into
-     * the shooter. Dry-run leaves the vanilla hit standing, so there is no miss to fly past.
+     * the shooter, and the target learns who attacked it ({@link Misses}). Dry-run leaves the vanilla hit
+     * standing, so there is no miss.
      */
-    private static void flyPast(Rules rules, DamageSource source, LivingEntity target) {
-        if (!rules.dryRun().enabled() && source.getDirectEntity() instanceof MissedShotHolder arrow) {
+    private static void missed(Rules rules, DamageSource source, LivingEntity attacker, LivingEntity target) {
+        if (rules.dryRun().enabled()) {
+            return;
+        }
+        if (source.getDirectEntity() instanceof MissedShotHolder arrow) {
             arrow.critfall$addMissed(target);
         }
+        Misses.alertTarget(rules, attacker, target, source);
     }
 
     /** A hit that took no health or absorption says so, rather than reading as damage taken. */

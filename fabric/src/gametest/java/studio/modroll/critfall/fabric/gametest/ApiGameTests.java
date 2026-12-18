@@ -62,6 +62,11 @@ public class ApiGameTests implements FabricGameTest {
     }
 
     @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public void fireReachedBlockReachesEveryListener(GameTestHelper helper) {
+        ApiScenarios.fireReachedBlockReachesEveryListener(helper);
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
     public void combatInteractionFiresBeforeListenerCancel(GameTestHelper helper) {
         ApiScenarios.combatInteractionFiresBeforeListenerCancel(helper);
     }

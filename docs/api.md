@@ -143,6 +143,11 @@ empty on a miss, with damage dice off, and under the `max_dice` crit rule, which
 > and automatic attacks deal identical final damage to an armored target. A player's derived attack
 > bonus in `effectiveEntity` includes `balance.player_attack_bonus` (since 0.2.18).
 
+> **Misses.** Since 0.2.27 a driven miss or fumble tells the target who attacked it, as the automatic
+> pipeline's misses do and as a hit does: the attacker becomes its last attacker (`getLastHurtByMob`)
+> and the context's source its last damage source, under `attack_rolls.misses_alert_target` (see
+> [rules-config.md](rules-config.md#attack_rolls)). `attackRoll` changes nothing.
+
 > **Suppression.** The `hurt` inside `performAttack` never re-rolls through the automatic
 > interception, suppressed or not. Still call `RollService.suppress(...)` when an orchestrator
 > owns an entity's combat, so *other* real-time damage involving it stands down too.
@@ -625,6 +630,7 @@ it, so a listener sees **every** attack from either path. A listener that throws
 | `FumbleEvent`         | outcome is a fumble | observe |
 | `CritEvent`           | outcome is a crit | observe |
 | `HazardRollEvent`     | before the d20 of a [hazard](#hazards) save or attack (since 0.2.13) | `grantAdvantage()`, `imposeDisadvantage()`; since 0.2.14 also `addBonus(int)`, `rerollOnes()`; since 0.2.25 `failSave()` |
+| `FireReachedBlockEvent` | a mod posts it when its fire touches a block without setting fire there (since 0.2.27) | observe |
 
 ```java
 import studio.modroll.critfall.api.*;
@@ -848,6 +854,30 @@ CritfallEvents.onCombatInteraction(event -> {
 `CombatInteractionEvent` → `PreAttackRollEvent` → d20 → `PostAttackRollEvent` →
 `CritEvent`/`FumbleEvent`.
 
+### `FireReachedBlockEvent` — fire that touches a block
+
+Since 0.2.27. A mod whose fire touches a block without setting fire there, as a fire bolt that ends on stone
+or on a candle, posts it, so other mods can light what they own: a fuse, a brazier, their own candles.
+
+```java
+// The mod whose fire it is, on the server:
+CritfallEvents.postFireReachedBlock(serverLevel, hitPos, caster);   // caster may be null
+
+// Any mod that wants to react:
+CritfallEvents.onFireReachedBlock(event -> {
+    BlockState state = event.level().getBlockState(event.pos());
+    if (state.is(MyBlocks.FUSE)) {
+        MyFuses.light(event.level(), event.pos(), event.cause().orElse(null));
+    }
+});
+```
+
+- **Carries** `level()` (a `ServerLevel`), `pos()` (an immutable copy of the position posted) and `cause()`,
+  an `Optional<Entity>` with the entity the fire came from, such as its caster or a burning arrow.
+- **Posting changes nothing by itself.** Critfall never posts it and never touches the block.
+- Listeners run at once, in the order they registered, on the thread that posts. Post on the server thread.
+  A listener that throws is caught and logged, and the others still run.
+
 ## Feedback
 
 API consumers emit the same packets the internal pipeline does via
@@ -920,4 +950,4 @@ exposes public Java classes to scripts directly, so a **server script** calls th
 Because there are no separate bindings, everything above is available to scripts as soon as Critfall
 has it, including the 0.2.14 additions: `grantAdvantage()`, `imposeDisadvantage()`, `addBonus(n)` and
 `rerollOnes()` on both events, `event.id()` on `HazardRollEvent`, `HazardSave.NO_DAMAGE`, `withId(...)`,
-and `CheckFeedbackPayload.hiddenCheck(...)`.
+and `CheckFeedbackPayload.hiddenCheck(...)`, and since 0.2.27 `CritfallEvents.onFireReachedBlock(...)`.

@@ -68,4 +68,19 @@ public class ProjectileGameTests implements FabricGameTest {
     public void missedShotCanStillHitWhatIsBehindTheTarget(GameTestHelper helper) {
         ProjectileScenarios.missedShotCanStillHitWhatIsBehindTheTarget(helper);
     }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "critfall_real_shot_5")
+    public void aHitFromBeyondFollowRangeSendsTheMobAfterTheShooter(GameTestHelper helper) {
+        ProjectileScenarios.aHitFromBeyondFollowRangeSendsTheMobAfterTheShooter(helper);
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "critfall_real_shot_6")
+    public void aMissFromBeyondFollowRangeSendsTheMobAfterTheShooter(GameTestHelper helper) {
+        ProjectileScenarios.aMissFromBeyondFollowRangeSendsTheMobAfterTheShooter(helper);
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "critfall_real_shot_7")
+    public void farAttacksAlertTargetOffLetsTheMobGiveUp(GameTestHelper helper) {
+        ProjectileScenarios.farAttacksAlertTargetOffLetsTheMobGiveUp(helper);
+    }
 }
