@@ -5,10 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.2.27] - 2026-12-17
+
+### Added
+
+- `CritfallEvents.postFireReachedBlock(level, pos, cause)` and `onFireReachedBlock`: a mod whose fire touches a
+  block without setting fire there posts a `FireReachedBlockEvent` with the level, the block and the entity the
+  fire came from, and other mods listen to light what they own, as a fuse or a brazier. Critfall never posts it.
 
 ### Changed
 
+- A missed attack still makes its target turn on the attacker, as a hit does, for every mob and for driven
+  attacks too: a mob shot at and missed comes after the shooter, and a pig swung at and missed runs. Turn it off
+  with `attack_rolls.misses_alert_target`, on by default. Piglins, hoglins, zoglins and the warden still turn
+  hostile only when hurt.
+- A mob hit or missed from beyond its follow range now comes after the attacker. Before, it turned and gave up at
+  once, so an arrow or spell from far enough away went unanswered. Turn it off with
+  `attack_rolls.far_attacks_alert_target`, on by default.
 - Updated hand drawn mod icon.
 
 ## [0.2.26] - 2026-12-14

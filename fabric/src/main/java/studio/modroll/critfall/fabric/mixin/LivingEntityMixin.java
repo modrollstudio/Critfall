@@ -7,12 +7,15 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import studio.modroll.critfall.combat.DamageMemory;
+import studio.modroll.critfall.combat.FarAttacks;
 import studio.modroll.critfall.combat.HurtFeedback;
 import studio.modroll.critfall.data.EntityProfileHolder;
 import studio.modroll.critfall.data.ProfileLookup;
@@ -33,13 +36,28 @@ import studio.modroll.critfall.fabric.CritfallHurtState;
  * sent once the hurt has fully resolved (mitigation, totem, death). A wrap rather than a RETURN
  * inject: it still runs when another mod's ALLOW_DAMAGE listener cancels the hurt early.
  *
- * <p>It also holds and saves the entity profile assigned to the entity ({@link EntityProfileHolder}).
+ * <p>It also holds and saves the entity profile assigned to the entity ({@link EntityProfileHolder}), and lets a
+ * rolled miss set the last damage source ({@link DamageMemory}). It tells {@link FarAttacks} when a mob learns its
+ * attacker.
  */
 @Mixin(LivingEntity.class)
-public abstract class LivingEntityMixin implements CritfallHurtState, EntityProfileHolder {
+public abstract class LivingEntityMixin implements CritfallHurtState, DamageMemory, EntityProfileHolder {
 
     @Unique
     private ResourceLocation critfall$profileId;
+
+    @Shadow
+    private DamageSource lastDamageSource;
+
+    @Shadow
+    private long lastDamageStamp;
+
+    @Override
+    public void critfall$rememberDamage(DamageSource source) {
+        LivingEntity self = (LivingEntity) (Object) this;
+        this.lastDamageSource = source;
+        this.lastDamageStamp = self.level().getGameTime();
+    }
 
     @Override
     public ResourceLocation critfall$profileId() {
@@ -61,6 +79,11 @@ public abstract class LivingEntityMixin implements CritfallHurtState, EntityProf
     @Inject(method = "readAdditionalSaveData", at = @At("HEAD"))
     private void critfall$loadProfile(CompoundTag tag, CallbackInfo ci) {
         ProfileLookup.loadAssignedProfile(this, tag);
+    }
+
+    @Inject(method = "setLastHurtByMob", at = @At("RETURN"))
+    private void critfall$noteFarAttack(LivingEntity attacker, CallbackInfo ci) {
+        FarAttacks.attacked((LivingEntity) (Object) this, attacker);
     }
 
     @Unique

@@ -2,8 +2,10 @@ package studio.modroll.critfall.gametest;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Random;
 import java.util.function.Consumer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.EntityType;
@@ -33,6 +35,7 @@ import studio.modroll.critfall.api.dice.RollDetail;
 import studio.modroll.critfall.api.dice.RollMode;
 import studio.modroll.critfall.api.event.CombatInteractionEvent;
 import studio.modroll.critfall.api.event.CritfallEvents;
+import studio.modroll.critfall.api.event.FireReachedBlockEvent;
 import studio.modroll.critfall.api.event.PreAttackRollEvent;
 import studio.modroll.critfall.api.feedback.RollFeedbackPayload;
 import studio.modroll.critfall.combat.CombatText;
@@ -321,6 +324,35 @@ public final class ApiScenarios {
         } finally {
             CritfallEvents.clearListeners();
             cleanup(husk, pig);
+        }
+        helper.succeed();
+    }
+
+    public static void fireReachedBlockReachesEveryListener(GameTestHelper helper) {
+        Player caster = JumpAttackScenarios.attacker(helper, false);
+        BlockPos.MutableBlockPos pos = helper.absolutePos(new BlockPos(2, 1, 2)).mutable();
+        BlockPos touched = pos.immutable();
+        List<FireReachedBlockEvent> seen = new ArrayList<>();
+        CritfallEvents.onFireReachedBlock(event -> {
+            throw new IllegalStateException("a broken listener must not stop the others");
+        });
+        CritfallEvents.onFireReachedBlock(seen::add);
+        try {
+            CritfallEvents.postFireReachedBlock(helper.getLevel(), pos, caster);
+            pos.move(0, 3, 0);
+            CritfallEvents.postFireReachedBlock(helper.getLevel(), pos, null);
+        } finally {
+            CritfallEvents.clearListeners();
+        }
+        if (seen.size() != 2) {
+            helper.fail("each post must reach the listener once, it saw " + seen.size());
+        }
+        FireReachedBlockEvent first = seen.get(0);
+        if (first.level() != helper.getLevel() || !first.pos().equals(touched)) {
+            helper.fail("the event must carry the level and the block the fire touched, was " + first);
+        }
+        if (!first.cause().equals(Optional.of(caster)) || seen.get(1).cause().isPresent()) {
+            helper.fail("the event must carry the entity the fire came from, or none");
         }
         helper.succeed();
     }

@@ -15,8 +15,10 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.monster.Drowned;
+import net.minecraft.world.entity.monster.Husk;
 import net.minecraft.world.entity.monster.Skeleton;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
@@ -271,6 +273,70 @@ public final class ProjectileScenarios {
         });
     }
 
+    // A husk whose follow range is cut to 2 is shot from 3 blocks: vanilla turns it on the shooter and at once lets
+    // it give up, as a far shot does to any mob in the world.
+
+    public static void aHitFromBeyondFollowRangeSendsTheMobAfterTheShooter(GameTestHelper helper) {
+        farShot(helper, NO_PLAYER_BONUS, 19, true);
+    }
+
+    public static void aMissFromBeyondFollowRangeSendsTheMobAfterTheShooter(GameTestHelper helper) {
+        farShot(helper, NO_PLAYER_BONUS, 2, true);
+    }
+
+    public static void farAttacksAlertTargetOffLetsTheMobGiveUp(GameTestHelper helper) {
+        farShot(helper, withFarAttacksAlertTarget(NO_PLAYER_BONUS, false), 19, false);
+    }
+
+    private static void farShot(GameTestHelper helper, Rules rules, int d20, boolean pursues) {
+        Husk husk = helper.spawn(EntityType.HUSK, new Vec3(1.5, SHOT_Y, 3.5));
+        husk.getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(2.0);
+        // With so short a range, the arrow's knockback alone could carry it out of the stretch.
+        husk.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1.0);
+        // A husk walks only once its attack goal's 20 tick check comes round.
+        int ticks = pursues ? 80 : 30;
+        shoot(helper, Items.BOW, husk, rules, new int[] {d20}, ticks, (player, target, arrow, shots) -> {
+            if (!pursues) {
+                if (target.getTarget() != null) {
+                    helper.fail("with far_attacks_alert_target off the husk must give up, its target is "
+                            + target.getTarget());
+                }
+                return;
+            }
+            if (target.getTarget() != player) {
+                helper.fail("a husk shot from beyond its follow range must go after the shooter, its target is "
+                        + target.getTarget());
+            }
+            if (player.getLastHurtByMob() != target) {
+                helper.fail("the husk must reach the shooter and attack it, it is " + target.distanceTo(player)
+                        + " away and the shooter's last attacker is " + player.getLastHurtByMob());
+            }
+        });
+    }
+
+    private static Rules withFarAttacksAlertTarget(Rules base, boolean alert) {
+        Rules.AttackRolls rolls = base.attackRolls();
+        return new Rules(
+                new Rules.AttackRolls(
+                        rolls.enabled(),
+                        rolls.players(),
+                        rolls.mobs(),
+                        rolls.projectiles(),
+                        rolls.spells(),
+                        rolls.missesAlertTarget(),
+                        alert),
+                base.damageDice(),
+                base.crits(),
+                base.fumbles(),
+                base.spells(),
+                base.fallbacks(),
+                base.feedback(),
+                base.balance(),
+                base.dryRun(),
+                base.modifierProviders(),
+                base.advantageSources());
+    }
+
     private static void expectFlewPast(
             GameTestHelper helper, Player player, Pig pig, AbstractArrow arrow, ShotRandom shots) {
         // 2 + at most +5 misses pig AC 10 (no player bonus here). Vanilla bounces an arrow whose hurt failed back the
@@ -298,8 +364,8 @@ public final class ProjectileScenarios {
     private static final Rules NO_PLAYER_BONUS =
             CombatScenarios.withBalance(Rules.DEFAULTS, new Rules.Balance(1.0, false, 4, 4, 0));
 
-    private interface ShotCheck {
-        void check(Player player, Pig pig, AbstractArrow arrow, ShotRandom shots);
+    private interface ShotCheck<T extends LivingEntity> {
+        void check(Player player, T target, AbstractArrow arrow, ShotRandom shots);
     }
 
     /**
@@ -307,13 +373,24 @@ public final class ProjectileScenarios {
      * the d20 shows {@code d20Faces} in order (the last repeats), every other die its max face. The player gets
      * no {@code balance.player_attack_bonus}, so a low d20 can still miss.
      */
-    private static void realShot(GameTestHelper helper, Item weapon, int[] d20Faces, double targetZ, ShotCheck check) {
-        Pig pig = spawnShotTarget(helper, targetZ);
+    private static void realShot(
+            GameTestHelper helper, Item weapon, int[] d20Faces, double targetZ, ShotCheck<Pig> check) {
+        shoot(helper, weapon, spawnShotTarget(helper, targetZ), NO_PLAYER_BONUS, d20Faces, 30, check);
+    }
+
+    private static <T extends LivingEntity> void shoot(
+            GameTestHelper helper,
+            Item weapon,
+            T target,
+            Rules rules,
+            int[] d20Faces,
+            int checkAfterTicks,
+            ShotCheck<T> check) {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         Vec3 position = helper.absoluteVec(new Vec3(1.5, SHOT_Y, 0.5));
         player.moveTo(position.x, position.y, position.z, 0.0F, 0.0F);
         helper.getLevel().addFreshEntity(player);
-        player.lookAt(EntityAnchorArgument.Anchor.EYES, pig.getBoundingBox().getCenter());
+        player.lookAt(EntityAnchorArgument.Anchor.EYES, target.getBoundingBox().getCenter());
         ItemStack stack = new ItemStack(weapon);
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
         player.getInventory().add(new ItemStack(Items.ARROW, 16));
@@ -321,7 +398,7 @@ public final class ProjectileScenarios {
         ShotRandom shots = new ShotRandom(d20Faces);
         Rules before = RollRuntime.rules();
         RollRuntime.setRoller(new DiceRoller(shots));
-        RollRuntime.setRules(NO_PLAYER_BONUS);
+        RollRuntime.setRules(rules);
         FumbleCooldowns.clear();
 
         player.startUsingItem(InteractionHand.MAIN_HAND);
@@ -342,9 +419,9 @@ public final class ProjectileScenarios {
             return;
         }
         AbstractArrow arrow = fired.get(0);
-        helper.runAfterDelay(30, () -> {
+        helper.runAfterDelay(checkAfterTicks, () -> {
             try {
-                check.check(player, pig, arrow, shots);
+                check.check(player, target, arrow, shots);
             } finally {
                 restoreRolls(before);
                 player.discard();

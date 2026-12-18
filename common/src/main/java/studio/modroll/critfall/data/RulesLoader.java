@@ -26,7 +26,7 @@ public final class RulesLoader {
     public static final String DEFAULT_FILE = """
             {
               "format_version": 2,
-              "attack_rolls": { "enabled": true, "players": true, "mobs": true, "projectiles": true, "spells": true },
+              "attack_rolls": { "enabled": true, "players": true, "mobs": true, "projectiles": true, "spells": true, "misses_alert_target": true, "far_attacks_alert_target": true },
               "damage_dice": { "enabled": true },
               "crits": {
                 "enabled": true,
@@ -114,7 +114,9 @@ public final class RulesLoader {
                 attackRolls.getBool("players", true),
                 attackRolls.getBool("mobs", true),
                 attackRolls.getBool("projectiles", true),
-                attackRolls.getBool("spells", true));
+                attackRolls.getBool("spells", true),
+                attackRolls.getBool("misses_alert_target", true),
+                attackRolls.getBool("far_attacks_alert_target", true));
 
         boolean damageDice = j.object("damage_dice").getBool("enabled", true);
 
